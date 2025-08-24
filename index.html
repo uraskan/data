@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>شكاوي صندوق الإسكان</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      margin: 0;
+      background: #f8f9fa;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+    header {
+      width: 100%;
+      max-width: 480px;
+      background-color: #004085;
+      color: white;
+      padding: 15px 20px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      border-radius: 8px 8px 0 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    #complaintsCount {
+      margin-top: 5px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #ddd;
+    }
+    main {
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      border-radius: 0 0 8px 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      padding: 15px;
+      box-sizing: border-box;
+      flex-grow: 1;
+      overflow-y: auto;
+    }
+    .complaint {
+      border-bottom: 1px solid #eee;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .complaint:last-child {
+      border-bottom: none;
+    }
+    .complaint-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .complaint-name {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #004085;
+    }
+    .complaint-phone {
+      font-size: 0.9rem;
+      color: #555;
+      user-select: text;
+    }
+    .complaint-text {
+      font-size: 1rem;
+      margin: 8px 0;
+      white-space: pre-wrap;
+      color: #222;
+    }
+    .complaint-date {
+      font-size: 0.8rem;
+      color: #888;
+    }
+    .buttons {
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      background-color: #004085;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      flex-grow: 1;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #003366;
+    }
+    #loginForm {
+      max-width: 320px;
+      margin: auto;
+      background: white;
+      padding: 25px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    #loginForm input {
+      padding: 10px 12px;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1.5px solid #ccc;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    #loginForm input:focus {
+      border-color: #004085;
+    }
+    #loginForm button {
+      background-color: #004085;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 12px 0;
+      font-size: 1.1rem;
+      border-radius: 6px;
+      border: none;
+    }
+    #loginError {
+      color: red;
+      font-weight: 600;
+      text-align: center;
+    }
+    @media (max-width: 500px) {
+      body {
+        padding: 5px;
+      }
+      main {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  شكاوي صندوق الإسكان
+  <div id="complaintsCount">عدد الشكاوي: 0</div>
+</header>
+
+<main id="contentArea" style="display:none;">
+  <!-- هنا تعرض الشكاوى -->
+</main>
+
+<form id="loginForm">
+  <h2 style="text-align:center;">تسجيل الدخول</h2>
+  <input type="text" id="username" placeholder="اسم المستخدم" autocomplete="off" required />
+  <input type="password" id="password" placeholder="كلمة المرور" autocomplete="off" required />
+  <button type="submit">دخول</button>
+  <div id="loginError"></div>
+</form>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-app.js";
+  import { getFirestore, collection, getDocs, deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-firestore.js";
+
+  // تكوين Firebase (نفس الإعدادات التي لديك)
+  const firebaseConfig = {
+    apiKey: "AIzaSyA3mS-3WyTawuocoyrpJ4gl7dkUZFy-aiA",
+    authDomain: "skawee-dab4e.firebaseapp.com",
+    projectId: "skawee-dab4e",
+    storageBucket: "skawee-dab4e.firebasestorage.app",
+    messagingSenderId: "244768401397",
+    appId: "1:244768401397:web:661e8fe893845f468222bc",
+    measurementId: "G-JHQD5JBCHR"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const loginForm = document.getElementById('loginForm');
+  const contentArea = document.getElementById('contentArea');
+  const complaintsCount = document.getElementById('complaintsCount');
+  const loginError = document.getElementById('loginError');
+
+  // بيانات الدخول
+  const USERNAME = 'Z';
+  const PASSWORD = 'Z';
+
+  // التحقق من تسجيل الدخول
+  function isLoggedIn() {
+    return sessionStorage.getItem('loggedIn') === 'true';
+  }
+
+  // تسجيل الخروج (يمكن إضافته إذا حبيت)
+  function logout() {
+    sessionStorage.removeItem('loggedIn');
+    location.reload();
+  }
+
+  // عرض الشكاوى
+  async function loadComplaints() {
+    contentArea.innerHTML = '';
+    try {
+      const q = query(collection(db, "complaints"), orderBy("timestamp", "desc"));
+      const querySnapshot = await getDocs(q);
+      const complaints = [];
+      querySnapshot.forEach(docSnap => {
+        complaints.push({ id: docSnap.id, ...docSnap.data() });
+      });
+
+      complaintsCount.textContent = `عدد الشكاوي: ${complaints.length}`;
+
+      if (complaints.length === 0) {
+        contentArea.innerHTML = '<p style="text-align:center; color:#666;">لا توجد شكاوي حالياً.</p>';
+        return;
+      }
+
+      complaints.forEach(c => {
+        const complaintEl = document.createElement('div');
+        complaintEl.className = 'complaint';
+
+        complaintEl.innerHTML = `
+          <div class="complaint-header">
+            <div>
+              <div class="complaint-name">${escapeHTML(c.name)}</div>
+              <div class="complaint-phone">📞 ${escapeHTML(c.phone)}</div>
+            </div>
+            <div class="complaint-date">${formatDate(c.timestamp?.toDate ? c.timestamp.toDate() : new Date())}</div>
+          </div>
+          <div class="complaint-text">${escapeHTML(c.complaint)}</div>
+          <div class="buttons">
+            <button class="deleteBtn">حذف</button>
+            <button class="whatsappBtn">واتساب</button>
+          </div>
+        `;
+
+        // حذف الشكوى
+        complaintEl.querySelector('.deleteBtn').addEventListener('click', async () => {
+          if (confirm('هل أنت متأكد من حذف هذه الشكوى؟')) {
+            try {
+              await deleteDoc(doc(db, "complaints", c.id));
+              loadComplaints();
+            } catch (error) {
+              alert('حدث خطأ أثناء الحذف');
+              console.error(error);
+            }
+          }
+        });
+
+        // إرسال واتساب
+        complaintEl.querySelector('.whatsappBtn').addEventListener('click', () => {
+          // تهيئة رقم الهاتف للواتساب (احذف أي رموز غير الأرقام)
+          let phoneNumber = c.phone.replace(/\D/g, '');
+          if (!phoneNumber.startsWith('+' || '0')) {
+            // إذا كان رقم محلي (مثلاً يبدأ بـ0)، عدل حسب دولتك
+            // مثلاً رقم عراقي يبدأ بـ0 يحول لـ +964
+            if(phoneNumber.startsWith('0')){
+              phoneNumber = '+964' + phoneNumber.substring(1);
+            } else {
+              phoneNumber = '+' + phoneNumber;
+            }
+          }
+          // فتح واتساب (رابط واتساب ويب أو التطبيق)
+          const waURL = `https://wa.me/${phoneNumber}`;
+          window.open(waURL, '_blank');
+        });
+
+        contentArea.appendChild(complaintEl);
+      });
+
+    } catch (error) {
+      contentArea.innerHTML = '<p style="text-align:center; color:red;">حدث خطأ أثناء تحميل الشكاوى.</p>';
+      console.error(error);
+    }
+  }
+
+  // تنسيق التاريخ
+  function formatDate(date) {
+    return new Intl.DateTimeFormat('ar-EG', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(date);
+  }
+
+  // تأمين النص من حقن HTML
+  function escapeHTML(str) {
+    if (!str) return '';
+    return str.replace(/[&<>"']/g, function(m) {
+      return ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[m];
+    });
+  }
+
+  // التعامل مع تسجيل الدخول
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const username = loginForm.username.value.trim();
+    const password = loginForm.password.value.trim();
+
+    if (username === USERNAME && password === PASSWORD) {
+      sessionStorage.setItem('loggedIn', 'true');
+      loginError.textContent = '';
+      loginForm.style.display = 'none';
+      contentArea.style.display = 'block';
+      loadComplaints();
+    } else {
+      loginError.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+    }
+  });
+
+  // التحقق إذا المستخدم مسجل دخوله مسبقًا
+  if (isLoggedIn()) {
+    loginForm.style.display = 'none';
+    contentArea.style.display = 'block';
+    loadComplaints();
+  }
+</script>
+
+</body>
+</html>
