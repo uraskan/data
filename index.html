@@ -3,334 +3,417 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>شكاوي صندوق الإسكان</title>
+  <title>مكتب أور للخدمات الإلكترونية</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
+    :root {
+      --primary-color: #3a5068;
+      --secondary-color: #5a6b8a;
+      --accent-color: #d73833;
+      --light-color: #f0f4f8;
+      --dark-color: #2e3a59;
+    }
+    
     body {
       font-family: 'Cairo', sans-serif;
-      margin: 0;
-      background: #f8f9fa;
-      color: #333;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 10px;
-      box-sizing: border-box;
+      background: var(--light-color);
+      margin: 0; 
+      padding: 0;
+      color: var(--dark-color);
+      line-height: 1.6;
     }
-    header {
-      width: 100%;
-      max-width: 480px;
-      background-color: #004085;
-      color: white;
-      padding: 15px 20px;
+    
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+      position: relative;
+    }
+    
+    .logo {
       text-align: center;
-      font-size: 1.5rem;
-      font-weight: 700;
-      border-radius: 8px 8px 0 0;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-bottom: 10px;
     }
-    #complaintsCount {
-      margin-top: 5px;
-      font-size: 1.1rem;
+    
+    .logo svg {
+      width: 180px;
+      height: 70px;
+    }
+    
+    .logo text {
+      fill: none;
+      stroke: var(--primary-color);
+      stroke-width: 1.5;
+      font-size: 40px;
+      font-weight: bold;
+      stroke-dasharray: 300;
+      stroke-dashoffset: 300;
+      animation: drawLoop 6s ease-in-out infinite;
+    }
+    
+    @keyframes drawLoop {
+      0% { stroke-dashoffset: 300; opacity: 0; }
+      10% { opacity: 1; }
+      50% { stroke-dashoffset: 0; opacity: 1; }
+      80% { opacity: 0; }
+      100% { stroke-dashoffset: 300; opacity: 0; }
+    }
+    
+    .subtext {
+      text-align: center;
+      color: var(--secondary-color);
+      font-size: 16px;
       font-weight: 600;
-      color: #ddd;
+      margin-bottom: 25px;
     }
-    main {
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--dark-color);
+    }
+    
+    input, select, textarea {
       width: 100%;
-      max-width: 480px;
-      background: white;
-      border-radius: 0 0 8px 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-      padding: 15px;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 16px;
       box-sizing: border-box;
-      flex-grow: 1;
-      overflow-y: auto;
-    }
-    .complaint {
-      border-bottom: 1px solid #eee;
-      padding: 12px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .complaint:last-child {
-      border-bottom: none;
-    }
-    .complaint-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .complaint-name {
-      font-weight: 700;
-      font-size: 1.1rem;
-      color: #004085;
-    }
-    .complaint-phone {
-      font-size: 0.9rem;
-      color: #555;
-      user-select: text;
-    }
-    .complaint-text {
-      font-size: 1rem;
-      margin: 8px 0;
-      white-space: pre-wrap;
-      color: #222;
-    }
-    .complaint-date {
-      font-size: 0.8rem;
-      color: #888;
-    }
-    .buttons {
-      display: flex;
-      gap: 10px;
-    }
-    button {
-      background-color: #004085;
-      color: white;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-      flex-grow: 1;
-      transition: background-color 0.3s;
-    }
-    button:hover {
-      background-color: #003366;
-    }
-    #loginForm {
-      max-width: 320px;
-      margin: auto;
-      background: white;
-      padding: 25px 20px;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
-    #loginForm input {
-      padding: 10px 12px;
-      font-size: 1rem;
-      border-radius: 6px;
-      border: 1.5px solid #ccc;
-      outline: none;
       transition: border-color 0.3s;
     }
-    #loginForm input:focus {
-      border-color: #004085;
+    
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary-color);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(58, 80, 104, 0.2);
     }
-    #loginForm button {
-      background-color: #004085;
+    
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      background: var(--primary-color);
       color: white;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 12px 0;
-      font-size: 1.1rem;
-      border-radius: 6px;
       border: none;
-    }
-    #loginError {
-      color: red;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.3s ease;
+      font-family: 'Cairo', sans-serif;
       font-weight: 600;
+    }
+    
+    button:hover {
+      background: #2a3e5c;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .notes-wrapper {
+      margin-top: 25px;
+      padding: 20px;
+      border: 1px solid #e1e5eb;
+      border-radius: 8px;
+      background: #f9fafb;
       text-align: center;
     }
-    @media (max-width: 500px) {
-      body {
-        padding: 5px;
+    
+    .highlight-red {
+      color: var(--accent-color);
+      font-weight: bold;
+    }
+    
+    .service-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .service-option {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .service-option:hover {
+      border-color: var(--primary-color);
+      background-color: rgba(58, 80, 104, 0.05);
+    }
+    
+    .service-option.selected {
+      border-color: var(--primary-color);
+      background-color: rgba(58, 80, 104, 0.1);
+    }
+    
+    .service-option i {
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: var(--primary-color);
+    }
+    
+    #messageBox {
+      position: fixed;
+      top: 50%; 
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 30px 40px;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+      border-radius: 12px;
+      font-size: 18px;
+      color: var(--primary-color);
+      z-index: 1000;
+      display: none;
+      text-align: center;
+      width: 320px;
+    }
+    
+    #spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid var(--primary-color);
+      border-radius: 50%;
+      width: 30px; 
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+    
+    .success-checkmark {
+      color: #4caf50;
+      font-size: 40px;
+      margin-bottom: 15px;
+      display: none;
+    }
+    
+    .contact-info {
+      margin-top: 25px;
+      text-align: center;
+      padding-top: 15px;
+      border-top: 1px dashed #ddd;
+    }
+    
+    .contact-info a {
+      color: var(--primary-color);
+      text-decoration: none;
+      margin: 0 10px;
+      font-size: 18px;
+    }
+    
+    .contact-info a:hover {
+      color: var(--accent-color);
+    }
+    
+    @media (max-width: 650px) {
+      .container {
+        margin: 15px;
+        padding: 20px;
       }
-      main {
-        padding: 10px;
+      
+      .service-options {
+        grid-template-columns: 1fr;
+      }
+      
+      #messageBox {
+        width: 280px;
+        padding: 20px 25px;
       }
     }
   </style>
 </head>
 <body>
+  <div class="container">
+    <div class="logo">
+      <svg viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+        <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle">أور</text>
+      </svg>
+      <div class="subtext">مكتب أور للخدمات الإلكترونية</div>
+    </div>
 
-<header>
-  شكاوي صندوق الإسكان
-  <div id="complaintsCount">عدد الشكاوي: 0</div>
-</header>
+    <form id="serviceForm">
+      <div class="form-group">
+        <label for="name">الاسم الكامل</label>
+        <input type="text" id="name" required placeholder="أدخل اسمك الكامل">
+      </div>
+      
+      <div class="form-group">
+        <label for="phone">رقم الهاتف</label>
+        <input type="tel" id="phone" required placeholder="أدخل رقم هاتفك">
+      </div>
+      
+      <div class="form-group">
+        <label>الخدمة المطلوبة</label>
+        <div class="service-options">
+          <div class="service-option" data-value="كشف حساب">
+            <i class="fas fa-file-invoice-dollar"></i>
+            <div>كشف حساب</div>
+          </div>
+          <div class="service-option" data-value="استعلام مالي">
+            <i class="fas fa-search-dollar"></i>
+            <div>استعلام مالي</div>
+          </div>
+          <div class="service-option" data-value="توثيق عقاري">
+            <i class="fas fa-file-contract"></i>
+            <div>توثيق عقاري</div>
+          </div>
+          <div class="service-option" data-value="خدمة أخرى">
+            <i class="fas fa-cogs"></i>
+            <div>خدمة أخرى</div>
+          </div>
+        </div>
+        <input type="hidden" id="service" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="details">تفاصيل إضافية (اختياري)</label>
+        <textarea id="details" rows="3" placeholder="أضف أي تفاصيل إضافية حول طلبك"></textarea>
+      </div>
 
-<main id="contentArea" style="display:none;">
-  <!-- هنا تعرض الشكاوى -->
-</main>
+      <button type="submit" id="submitBtn">
+        <i class="fas fa-paper-plane"></i> إرسال الطلب
+      </button>
+    </form>
 
-<form id="loginForm">
-  <h2 style="text-align:center;">تسجيل الدخول</h2>
-  <input type="text" id="username" placeholder="اسم المستخدم" autocomplete="off" required />
-  <input type="password" id="password" placeholder="كلمة المرور" autocomplete="off" required />
-  <button type="submit">دخول</button>
-  <div id="loginError"></div>
-</form>
+    <div class="notes-wrapper">
+      <p>سيتم إرسال الملف المطلوب بصيغة PDF عبر تطبيق الواتساب على الرقم المحدد.</p>
+      <p>أجور العملية: <span class="highlight-red">٥,٠٠٠ دينار عراقي</span>.</p>
+      <p>مدة التنفيذ: 24-48 ساعة</p>
+    </div>
+    
+    <div class="contact-info">
+      <p>للتواصل المباشر:</p>
+      <div>
+        <a href="https://wa.me/964XXXXXXXXX" target="_blank" title="واتساب">
+          <i class="fab fa-whatsapp"></i>
+        </a>
+        <a href="tel:+964XXXXXXXXX" title="اتصال">
+          <i class="fas fa-phone"></i>
+        </a>
+        <a href="https://t.me/XXXXXXX" target="_blank" title="تلغرام">
+          <i class="fab fa-telegram"></i>
+        </a>
+      </div>
+    </div>
+  </div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-app.js";
-  import { getFirestore, collection, getDocs, deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.3.0/firebase-firestore.js";
+  <div id="messageBox">
+    <div id="spinner"></div>
+    <div class="success-checkmark">
+      <i class="fas fa-check-circle"></i>
+    </div>
+    <div id="messageText">جاري إرسال الطلب...</div>
+  </div>
 
-  // تكوين Firebase (نفس الإعدادات التي لديك)
-  const firebaseConfig = {
-    apiKey: "AIzaSyA3mS-3WyTawuocoyrpJ4gl7dkUZFy-aiA",
-    authDomain: "skawee-dab4e.firebaseapp.com",
-    projectId: "skawee-dab4e",
-    storageBucket: "skawee-dab4e.firebasestorage.app",
-    messagingSenderId: "244768401397",
-    appId: "1:244768401397:web:661e8fe893845f468222bc",
-    measurementId: "G-JHQD5JBCHR"
-  };
+  <script>
+    const submitBtn = document.getElementById("submitBtn");
+    const messageBox = document.getElementById("messageBox");
+    const messageText = document.getElementById("messageText");
+    const spinner = document.getElementById("spinner");
+    const successCheckmark = document.querySelector(".success-checkmark");
+    const serviceOptions = document.querySelectorAll(".service-option");
+    const serviceInput = document.getElementById("service");
+    const serviceForm = document.getElementById("serviceForm");
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-
-  const loginForm = document.getElementById('loginForm');
-  const contentArea = document.getElementById('contentArea');
-  const complaintsCount = document.getElementById('complaintsCount');
-  const loginError = document.getElementById('loginError');
-
-  // بيانات الدخول
-  const USERNAME = 'Z';
-  const PASSWORD = 'Z';
-
-  // التحقق من تسجيل الدخول
-  function isLoggedIn() {
-    return sessionStorage.getItem('loggedIn') === 'true';
-  }
-
-  // تسجيل الخروج (يمكن إضافته إذا حبيت)
-  function logout() {
-    sessionStorage.removeItem('loggedIn');
-    location.reload();
-  }
-
-  // عرض الشكاوى
-  async function loadComplaints() {
-    contentArea.innerHTML = '';
-    try {
-      const q = query(collection(db, "complaints"), orderBy("timestamp", "desc"));
-      const querySnapshot = await getDocs(q);
-      const complaints = [];
-      querySnapshot.forEach(docSnap => {
-        complaints.push({ id: docSnap.id, ...docSnap.data() });
+    // اختيار نوع الخدمة
+    serviceOptions.forEach(option => {
+      option.addEventListener("click", () => {
+        serviceOptions.forEach(opt => opt.classList.remove("selected"));
+        option.classList.add("selected");
+        serviceInput.value = option.getAttribute("data-value");
       });
+    });
 
-      complaintsCount.textContent = `عدد الشكاوي: ${complaints.length}`;
+    // اظهار رسالة
+    function showMessage(text, loading = false, success = false) {
+      messageText.textContent = text;
+      
+      if (loading) {
+        spinner.style.display = "block";
+        successCheckmark.style.display = "none";
+      } else if (success) {
+        spinner.style.display = "none";
+        successCheckmark.style.display = "block";
+      } else {
+        spinner.style.display = "none";
+        successCheckmark.style.display = "none";
+      }
+      
+      messageBox.style.display = "block";
+    }
+    
+    function hideMessage() {
+      messageBox.style.display = "none";
+    }
 
-      if (complaints.length === 0) {
-        contentArea.innerHTML = '<p style="text-align:center; color:#666;">لا توجد شكاوي حالياً.</p>';
+    // التحقق من صحة رقم الهاتف
+    function validatePhone(phone) {
+      const phoneRegex = /^(\+964|0)?[7-9][0-9]{8}$/;
+      return phoneRegex.test(phone.replace(/\s/g, ''));
+    }
+
+    // ارسال البيانات
+    async function sendData(event) {
+      event.preventDefault();
+      
+      // التحقق من اختيار خدمة
+      if (!serviceInput.value) {
+        showMessage("يرجى اختيار نوع الخدمة المطلوبة", false);
+        setTimeout(() => {
+          hideMessage();
+        }, 3000);
         return;
       }
-
-      complaints.forEach(c => {
-        const complaintEl = document.createElement('div');
-        complaintEl.className = 'complaint';
-
-        complaintEl.innerHTML = `
-          <div class="complaint-header">
-            <div>
-              <div class="complaint-name">${escapeHTML(c.name)}</div>
-              <div class="complaint-phone">📞 ${escapeHTML(c.phone)}</div>
-            </div>
-            <div class="complaint-date">${formatDate(c.timestamp?.toDate ? c.timestamp.toDate() : new Date())}</div>
-          </div>
-          <div class="complaint-text">${escapeHTML(c.complaint)}</div>
-          <div class="buttons">
-            <button class="deleteBtn">حذف</button>
-            <button class="whatsappBtn">واتساب</button>
-          </div>
-        `;
-
-        // حذف الشكوى
-        complaintEl.querySelector('.deleteBtn').addEventListener('click', async () => {
-          if (confirm('هل أنت متأكد من حذف هذه الشكوى؟')) {
-            try {
-              await deleteDoc(doc(db, "complaints", c.id));
-              loadComplaints();
-            } catch (error) {
-              alert('حدث خطأ أثناء الحذف');
-              console.error(error);
-            }
-          }
-        });
-
-        // إرسال واتساب
-        complaintEl.querySelector('.whatsappBtn').addEventListener('click', () => {
-          // تهيئة رقم الهاتف للواتساب (احذف أي رموز غير الأرقام)
-          let phoneNumber = c.phone.replace(/\D/g, '');
-          if (!phoneNumber.startsWith('+' || '0')) {
-            // إذا كان رقم محلي (مثلاً يبدأ بـ0)، عدل حسب دولتك
-            // مثلاً رقم عراقي يبدأ بـ0 يحول لـ +964
-            if(phoneNumber.startsWith('0')){
-              phoneNumber = '+964' + phoneNumber.substring(1);
-            } else {
-              phoneNumber = '+' + phoneNumber;
-            }
-          }
-          // فتح واتساب (رابط واتساب ويب أو التطبيق)
-          const waURL = `https://wa.me/${phoneNumber}`;
-          window.open(waURL, '_blank');
-        });
-
-        contentArea.appendChild(complaintEl);
-      });
-
-    } catch (error) {
-      contentArea.innerHTML = '<p style="text-align:center; color:red;">حدث خطأ أثناء تحميل الشكاوى.</p>';
-      console.error(error);
+      
+      // التحقق من صحة رقم الهاتف
+      const phone = document.getElementById("phone").value;
+      if (!validatePhone(phone)) {
+        showMessage("يرجى إدخال رقم هاتف عراقي صحيح", false);
+        setTimeout(() => {
+          hideMessage();
+        }, 3000);
+        return;
+      }
+      
+      showMessage("جاري إرسال الطلب...", true);
+      
+      // محاكاة عملية الإرسال
+      setTimeout(() => {
+        showMessage("تم إرسال الطلب بنجاح. سنتواصل معك قريباً!", false, true);
+        
+        // إعادة تعيين النموذج بعد الإرسال الناجح
+        setTimeout(() => {
+          serviceForm.reset();
+          serviceOptions.forEach(opt => opt.classList.remove("selected"));
+          serviceInput.value = "";
+          hideMessage();
+        }, 3000);
+      }, 2000);
     }
-  }
 
-  // تنسيق التاريخ
-  function formatDate(date) {
-    return new Intl.DateTimeFormat('ar-EG', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    }).format(date);
-  }
-
-  // تأمين النص من حقن HTML
-  function escapeHTML(str) {
-    if (!str) return '';
-    return str.replace(/[&<>"']/g, function(m) {
-      return ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      })[m];
-    });
-  }
-
-  // التعامل مع تسجيل الدخول
-  loginForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const username = loginForm.username.value.trim();
-    const password = loginForm.password.value.trim();
-
-    if (username === USERNAME && password === PASSWORD) {
-      sessionStorage.setItem('loggedIn', 'true');
-      loginError.textContent = '';
-      loginForm.style.display = 'none';
-      contentArea.style.display = 'block';
-      loadComplaints();
-    } else {
-      loginError.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
-    }
-  });
-
-  // التحقق إذا المستخدم مسجل دخوله مسبقًا
-  if (isLoggedIn()) {
-    loginForm.style.display = 'none';
-    contentArea.style.display = 'block';
-    loadComplaints();
-  }
-</script>
-
+    serviceForm.addEventListener("submit", sendData);
+  </script>
 </body>
 </html>
